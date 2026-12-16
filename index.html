@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3a6fb0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Тренажёр ЕГЭ и ОГЭ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="homeScreen" class="screen active">
+  <header class="home-header">
+    <div class="home-title">Тренажёр ЕГЭ и ОГЭ</div>
+    <div class="search-wrap">
+      <input id="searchInput" type="search" placeholder="Поиск по темам и предметам..." autocomplete="off">
+    </div>
+  </header>
+  <main class="home-main">
+    <div class="chip-row" id="gradeChips">
+      <button class="chip active" data-grade="all">Все классы</button>
+      <button class="chip" data-grade="1">1 класс</button>
+      <button class="chip" data-grade="2">2 класс</button>
+      <button class="chip" data-grade="3">3 класс</button>
+      <button class="chip" data-grade="4">4 класс</button>
+      <button class="chip" data-grade="5-9">5–9 классы</button>
+      <button class="chip" data-grade="10-11">10–11 классы</button>
+    </div>
+    <div class="chip-row" id="examChips">
+      <button class="chip active" data-exam="all">Все экзамены</button>
+      <button class="chip" data-exam="ЕГЭ">ЕГЭ</button>
+      <button class="chip" data-exam="ОГЭ">ОГЭ</button>
+      <button class="chip" data-exam="базовый">Базовый курс</button>
+    </div>
+    <button class="variant-cta" id="openVariantBtn">
+      🎯 Собрать индивидуальный вариант
+      <small>ЕГЭ / ОГЭ · выбор количества заданий по темам</small>
+    </button>
+    <div id="subjectsList" class="subjects"></div>
+    <div id="searchResults" class="search-results hidden"></div>
+  </main>
+</div>
+
+<div id="subjectScreen" class="screen">
+  <header class="topic-header">
+    <button class="back-btn" data-back>← Назад</button>
+    <div id="subjectTitle" class="topic-title"></div>
+  </header>
+  <main id="subjectContent" class="topic-content"></main>
+</div>
+
+<div id="topicScreen" class="screen">
+  <header class="topic-header">
+    <button class="back-btn" data-back>← Назад</button>
+    <div id="topicTitle" class="topic-title"></div>
+  </header>
+  <div class="topic-tabs" role="tablist">
+    <button class="ttab active" data-tab="rule">📘<span>Правило</span></button>
+    <button class="ttab" data-tab="trainer">🎯<span>Тренажёр</span></button>
+    <button class="ttab" data-tab="test">📝<span>Тест</span></button>
+  </div>
+  <main id="topicContent" class="topic-content"></main>
+  <div id="keyHint" class="key-hint">Клавиши: 1–9 — ответ · Enter/Пробел/→ — дальше · ← — назад · Esc — к списку</div>
+</div>
+
+<div id="variantScreen" class="screen">
+  <header class="topic-header">
+    <button class="back-btn" data-back>← Назад</button>
+    <div class="topic-title">Индивидуальный вариант</div>
+  </header>
+  <main class="topic-content">
+    <div id="variantBuilder"></div>
+    <div id="variantRunner" class="hidden"></div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

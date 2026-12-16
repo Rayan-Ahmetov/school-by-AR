@@ -1,0 +1,40 @@
+{"topics":[
+{"id":"ma_ege_log","name":"ЕГЭ. Логарифмы","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"**Логарифм:** \\log_a b = c \\Leftrightarrow a^c = b.\n• **Свойства:** \\log_a(bc)=\\log_a b+\\log_a c; \\log_a\\frac{b}{c}=\\log_a b-\\log_a c.\n= Примеры: \\log_2 8=3; \\log_3 9=2.","tasks":[
+{"prompt":"Чему равен \\log_2 8?","options":["2","3","4","8"],"answer":"3","note":"2^3=8","explain":"\\log_2 8 — степень, в которую возводят 2 до 8. 2^3=8 → 3."},
+{"prompt":"Чему равен \\log_3 9?","options":["2","3","1","9"],"answer":"2","note":"3^2=9","explain":"3^2=9 → \\log_3 9=2."},
+{"prompt":"Чему равен \\log_5 1?","options":["0","1","5","-1"],"answer":"0","note":"5^0=1","explain":"Логарифм единицы по любому основанию равен 0."},
+{"prompt":"Чему равен \\log_2 \\frac{1}{2}?","options":["-1","1","2","-2"],"answer":"-1","note":"2^{-1}=1/2","explain":"2^{-1}=\\frac{1}{2} → -1."}]},
+{"id":"ma_ege_trig","name":"ЕГЭ. Тригонометрия","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"**Основное тождество:** \\sin^2\\alpha+\\cos^2\\alpha=1.\n• \\tan\\alpha=\\frac{\\sin\\alpha}{\\cos\\alpha}.\n• \\sin 2\\alpha=2\\sin\\alpha\\cos\\alpha.\n= Примеры: \\sin 30^\\circ=\\frac{1}{2}; \\cos 60^\\circ=\\frac{1}{2}; \\sin 60^\\circ=\\frac{\\sqrt{3}}{2}.","tasks":[
+{"prompt":"Чему равен \\sin 30^\\circ?","options":["\\frac{1}{2}","\\frac{\\sqrt{3}}{2}","1","0"],"answer":"\\frac{1}{2}","note":"табличное значение","explain":"\\sin 30^\\circ=\\frac{1}{2}."},
+{"prompt":"Чему равен \\cos 60^\\circ?","options":["\\frac{1}{2}","\\frac{\\sqrt{3}}{2}","0","1"],"answer":"\\frac{1}{2}","note":"табличное значение","explain":"\\cos 60^\\circ=\\frac{1}{2}."},
+{"prompt":"\\tan\\alpha равен:","options":["\\frac{\\sin\\alpha}{\\cos\\alpha}","\\frac{\\cos\\alpha}{\\sin\\alpha}","\\sin\\alpha\\cdot\\cos\\alpha","1"],"answer":"\\frac{\\sin\\alpha}{\\cos\\alpha}","note":"определение","explain":"Тангенс — отношение синуса к косинусу."},
+{"prompt":"\\sin^2\\alpha+\\cos^2\\alpha равно:","options":["0","1","2","\\sin 2\\alpha"],"answer":"1","note":"основное тождество","explain":"Основное тригонометрическое тождество равно 1."}]},
+{"id":"ma_ege_deriv","name":"ЕГЭ. Производная и интеграл","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"**Производная:** (x^n)'=n\\cdot x^{n-1}; (\\sin x)'=\\cos x; (\\cos x)'=-\\sin x.\n• **Интеграл:** \\int_a^b f(x)dx=F(b)-F(a).\n= Примеры: (x^2)'=2x; \\int_0^1 x dx=\\frac{1}{2}.","tasks":[
+{"prompt":"Чему равна производная x^2?","options":["2x","x","2","x^2"],"answer":"2x","note":"(x^2)'=2x","explain":"По формуле (x^n)'=n x^{n-1}: (x^2)'=2x."},
+{"prompt":"Чему равна производная \\sin x?","options":["\\cos x","-\\cos x","-\\sin x","\\sin x"],"answer":"\\cos x","note":"(sin x)'=cos x","explain":"Производная синуса равна косинусу."},
+{"prompt":"Чему равна производная \\cos x?","options":["-\\sin x","\\sin x","\\cos x","-\\cos x"],"answer":"-\\sin x","note":"(cos x)'=-sin x","explain":"Производная косинуса равна минус синусу."},
+{"prompt":"Чему равен \\int_0^1 x dx?","options":["\\frac{1}{2}","1","0","2"],"answer":"\\frac{1}{2}","note":"F=x^2/2","explain":"Первообразная x^2/2, подстановка: \\frac{1}{2}-0=\\frac{1}{2}."}]},
+{"id":"ma_ege_stereo","name":"ЕГЭ. Стереометрия","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"**Объёмы:** шар V=\\frac{4}{3}\\pi R^3; цилиндр V=\\pi R^2 h; конус V=\\frac{1}{3}\\pi R^2 h.","tasks":[
+{"prompt":"Объём шара:","options":["\\frac{4}{3}\\pi R^3","\\pi R^2","\\frac{1}{3}\\pi R^2 h","2\\pi R"],"answer":"\\frac{4}{3}\\pi R^3","note":"шар","explain":"Формула объёма шара: \\frac{4}{3}\\pi R^3."},
+{"prompt":"Объём цилиндра:","options":["\\pi R^2 h","\\frac{1}{3}\\pi R^2 h","\\frac{4}{3}\\pi R^3","2\\pi Rh"],"answer":"\\pi R^2 h","note":"цилиндр","explain":"Объём цилиндра — площадь основания на высоту."},
+{"prompt":"Объём конуса:","options":["\\frac{1}{3}\\pi R^2 h","\\pi R^2 h","\\frac{4}{3}\\pi R^3","2\\pi R"],"answer":"\\frac{1}{3}\\pi R^2 h","note":"конус","explain":"Объём конуса — треть цилиндра с тем же основанием и высотой."},
+{"prompt":"Площадь сферы радиуса R:","options":["4\\pi R^2","\\pi R^2","\\frac{4}{3}\\pi R^3","2\\pi R"],"answer":"4\\pi R^2","note":"сфера","explain":"Площадь поверхности сферы: 4\\pi R^2."}]},
+{"id":"ma_ege_plan","name":"ЕГЭ/ОГЭ. Планиметрия","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"**Площади и теоремы:** S_{\\triangle}=\\frac{1}{2}ah; теорема Пифагора a^2+b^2=c^2; S_{\\circ}=\\pi R^2.","tasks":[
+{"prompt":"Площадь треугольника:","options":["\\frac{1}{2}ah","ah","2ah","a+h"],"answer":"\\frac{1}{2}ah","note":"S=1/2 ah","explain":"Площадь треугольника — половина произведения основания на высоту."},
+{"prompt":"Теорема Пифагора:","options":["a^2+b^2=c^2","a+b=c","a^2-b^2=c^2","ab=c^2"],"answer":"a^2+b^2=c^2","note":"гипотенуза","explain":"Квадрат гипотенузы равен сумме квадратов катетов."},
+{"prompt":"Площадь круга:","options":["\\pi R^2","2\\pi R","\\pi D","R^2"],"answer":"\\pi R^2","note":"круг","explain":"Площадь круга равна \\pi R^2."},
+{"prompt":"Площадь трапеции:","options":["\\frac{a+b}{2}h","ah","\\frac{1}{2}ah","ab"],"answer":"\\frac{a+b}{2}h","note":"полусумма оснований","explain":"Площадь трапеции — полусумма оснований на высоту."}]},
+{"id":"ma_ege_prob","name":"ЕГЭ. Вероятность","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"**Классическая вероятность:** P=\\frac{m}{n}, где m — благоприятные исходы, n — все исходы.","tasks":[
+{"prompt":"Вероятность выпадения чётного числа на кубике:","options":["\\frac{1}{2}","\\frac{1}{3}","\\frac{1}{6}","\\frac{2}{3}"],"answer":"\\frac{1}{2}","note":"3 из 6","explain":"Чётных чисел 3 из 6 → \\frac{3}{6}=\\frac{1}{2}."},
+{"prompt":"Вероятность выпадения числа больше 4 на кубике:","options":["\\frac{1}{3}","\\frac{1}{2}","\\frac{1}{6}","\\frac{2}{3}"],"answer":"\\frac{1}{3}","note":"5 и 6","explain":"Благоприятных 2 из 6 → \\frac{2}{6}=\\frac{1}{3}."},
+{"prompt":"Вероятность вытащить красный шар из 5 красных и 5 синих:","options":["\\frac{1}{2}","\\frac{1}{5}","\\frac{2}{5}","1"],"answer":"\\frac{1}{2}","note":"5 из 10","explain":"5 благоприятных из 10 → \\frac{5}{10}=\\frac{1}{2}."}]},
+{"id":"ma_oge_alg","name":"ОГЭ. Алгебра и дроби","grade":"5-9","exam":"ОГЭ","type":"orthography","rule_text":"**Действия с дробями:** \\frac{a}{b}+\\frac{c}{d}=\\frac{ad+bc}{bd}.\n• **Квадратное уравнение:** ax^2+bx+c=0, D=b^2-4ac.","tasks":[
+{"prompt":"Вычислите: \\frac{1}{2}+\\frac{1}{3}","options":["\\frac{5}{6}","\\frac{2}{5}","\\frac{1}{5}","\\frac{2}{6}"],"answer":"\\frac{5}{6}","note":"общий знаменатель 6","explain":"\\frac{3}{6}+\\frac{2}{6}=\\frac{5}{6}."},
+{"prompt":"Вычислите: \\frac{3}{4}-\\frac{1}{2}","options":["\\frac{1}{4}","\\frac{1}{2}","\\frac{2}{4}","\\frac{1}{8}"],"answer":"\\frac{1}{4}","note":"3/4-2/4","explain":"\\frac{3}{4}-\\frac{2}{4}=\\frac{1}{4}."},
+{"prompt":"Вычислите: \\frac{2}{3}\\cdot\\frac{3}{4}","options":["\\frac{1}{2}","\\frac{6}{7}","\\frac{2}{4}","\\frac{3}{5}"],"answer":"\\frac{1}{2}","note":"сокращение","explain":"\\frac{2\\cdot3}{3\\cdot4}=\\frac{2}{4}=\\frac{1}{2}."},
+{"prompt":"Разделите: \\frac{1}{2}:\\frac{1}{4}","options":["2","\\frac{1}{8}","\\frac{1}{2}","4"],"answer":"2","note":"умножение на обратную","explain":"\\frac{1}{2}\\cdot\\frac{4}{1}=2."},
+{"prompt":"Решите уравнение x^2-5x+6=0. Больший корень:","options":["2","3","5","6"],"answer":"3","note":"корни 2 и 3","explain":"По теореме Виета сумма 5, произведение 6 → корни 2 и 3."}]},
+{"id":"ma_school_5","name":"5–6 класс. Дроби и проценты","grade":"5-9","exam":"базовый","type":"orthography","rule_text":"**Дроби и проценты:** 1%=\\frac{1}{100}; чтобы найти процент от числа, умножьте на дробь.","tasks":[
+{"prompt":"Сколько составляет 10% от 200?","options":["20","10","2","200"],"answer":"20","note":"0,1·200","explain":"10% — это \\frac{1}{10} от 200 → 20."},
+{"prompt":"Чему равна половина от \\frac{1}{2}?","options":["\\frac{1}{4}","\\frac{1}{2}","1","\\frac{1}{3}"],"answer":"\\frac{1}{4}","note":"деление на 2","explain":"\\frac{1}{2}:2=\\frac{1}{4}."}]}
+]}

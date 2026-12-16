@@ -1,0 +1,14 @@
+{
+  "name": "ЕГЭ: Ударения",
+  "short_name": "Ударения",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#4a7ab8",
+  "theme_color": "#4a7ab8",
+  "lang": "ru",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

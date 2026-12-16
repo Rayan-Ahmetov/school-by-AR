@@ -1,0 +1,21 @@
+{"topics":[
+{"id":"eng_ege_tenses","name":"ЕГЭ. Времена глагола","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"**Времена:** Present Simple (go/goes); Present Perfect (have/has + V_3); Past Simple (V_2).","tasks":[
+{"prompt":"I ___ to school every day.","options":["go","goes","going","gone"],"answer":"go","note":"Present Simple, I","explain":"С подлежащим I в Present Simple используется go."},
+{"prompt":"She ___ already finished her homework.","options":["has","have","is","was"],"answer":"has","note":"Present Perfect, she","explain":"С she в Present Perfect используется has."},
+{"prompt":"They ___ to the cinema yesterday.","options":["went","go","gone","goes"],"answer":"went","note":"Past Simple","explain":"Yesterday — Past Simple, неправильный глагол go → went."}]},
+{"id":"eng_ege_passive","name":"ЕГЭ. Passive Voice и Conditionals","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"**Passive Voice:** be + V_3.\n• **Conditional I:** If + Present Simple, will + V.\n• **Conditional II:** If + Past Simple, would + V.","tasks":[
+{"prompt":"The letter ___ written yesterday.","options":["was","is","has","did"],"answer":"was","note":"Passive, Past","explain":"Passive Voice в прошедшем времени: was written."},
+{"prompt":"If it ___ tomorrow, we will stay at home.","options":["rains","rained","will rain","is raining"],"answer":"rains","note":"Conditional I","explain":"В Conditional I после if используется Present Simple: if it rains."},
+{"prompt":"If I ___ rich, I would travel.","options":["were","am","will be","be"],"answer":"were","note":"Conditional II","explain":"В Conditional II после if используется Past Simple: were."}]},
+{"id":"eng_ege_vocab","name":"ЕГЭ. Лексика и словообразование","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"**Словообразование:** -tion, -ment, -able. Синонимы: big — large; hot — cold.","tasks":[
+{"prompt":"Синоним к слову «big»:","options":["large","small","tiny","little"],"answer":"large","note":"big = large","explain":"Big и large — синонимы."},
+{"prompt":"Антоним к слову «hot»:","options":["cold","warm","cool","heat"],"answer":"cold","note":"hot — cold","explain":"Hot и cold — антонимы."},
+{"prompt":"Суффикс существительного:","options":["-tion","-able","-ful","-ly"],"answer":"-tion","note":"education","explain":"Суффикс -tion образует существительные: education."}]},
+{"id":"eng_oge_tenses","name":"ОГЭ. Времена и лексика","grade":"5-9","exam":"ОГЭ","type":"orthography","rule_text":"**Базовые времена:** Present Simple, Past Simple, Future Simple.","tasks":[
+{"prompt":"He ___ football every Sunday.","options":["plays","play","playing","played"],"answer":"plays","note":"Present Simple, he","explain":"С he в Present Simple глагол получает -s: plays."},
+{"prompt":"We ___ at home yesterday.","options":["were","was","are","is"],"answer":"were","note":"Past Simple, we","explain":"С we в прошедшем времени используется were."},
+{"prompt":"I ___ visit my grandmother tomorrow.","options":["will","am","was","did"],"answer":"will","note":"Future Simple","explain":"Future Simple: will + глагол."}]},
+{"id":"eng_school_5","name":"5 класс. Базовые фразы","grade":"5-9","exam":"базовый","type":"orthography","rule_text":"**Базовые фразы:** What is your name? I am ...; How old are you?","tasks":[
+{"prompt":"«Как тебя зовут?» по-английски:","options":["What is your name?","How are you?","How old are you?","Where are you from?"],"answer":"What is your name?","note":"What is your name?","explain":"«What is your name?» — «Как тебя зовут?»"},
+{"prompt":"«Меня зовут Аня» по-английски:","options":["My name is Anya.","I am Anya name.","Anya is my.","Name my Anya."],"answer":"My name is Anya.","note":"My name is ...","explain":"«My name is Anya» — «Меня зовут Аня»."}]}
+]}
