@@ -1,4 +1,4 @@
-const APP_VERSION='16';
+const APP_VERSION='17';
 const DB_VERSION='2';
 const STORAGE_KEY='ege_progress_v1';
 const TOPIC_STATS_KEY='topic_stats_v1';
@@ -100,7 +100,16 @@ function renderState(st){
   updateChips($('examChips'),'exam',selectedExams);
 }
 function renderHome(){
-  const box=$('subjectsList');box.innerHTML='';let total=0;
+  const box=$('subjectsList');box.innerHTML='';
+  let qCount=0;
+  SUBJECTS.forEach(s=>s.topics.forEach(t=>{if(topicMatches(t)&&/^зач[её]т/i.test(t.name))qCount++;}));
+  if(qCount){
+    const qc=document.createElement('div');qc.className='subject-card';
+    qc.innerHTML='<div class="subject-icon">🏆</div><div><div class="subject-name">Зачёты</div><div class="subject-topics">Всего: '+qCount+' · нажми, чтобы показать список</div></div>';
+    qc.addEventListener('click',()=>{$('searchInput').value='Зачёт';onSearch();});
+    box.appendChild(qc);
+  }
+  let total=0;
   SUBJECTS.forEach(subj=>{
     const f=subj.topics.filter(topicMatches);if(!f.length)return;total+=f.length;
     const c=document.createElement('div');c.className='subject-card';
@@ -108,8 +117,8 @@ function renderHome(){
     c.addEventListener('click',()=>navigate({view:'subject',subjectId:subj.id}));
     box.appendChild(c);
   });
-  if(!total)box.innerHTML='<div class="search-item">Нет тем под выбранные фильтры</div>';
-const av=$('appVersion');
+  if(!total){const m=document.createElement('div');m.className='search-item';m.textContent='Нет тем под выбранные фильтры';box.appendChild(m);}
+  const av=$('appVersion');
   if(av)av.textContent='Версия '+APP_VERSION+'.'+DB_VERSION;
 }
 function onSearch(){
