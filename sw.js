@@ -1,4 +1,4 @@
-const CACHE='ege-trainer-v13';
+const CACHE='ege-trainer-v14';
 const FILES=['./','./index.html','./style.css','./app.js','./manifest.json','./icon.svg','./words.json','./data/subjects.json','./data/russian.json','./data/math.json','./data/physics.json','./data/chemistry.json','./data/biology.json','./data/history.json','./data/social.json','./data/informatics.json','./data/english.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
