@@ -1,0 +1,13 @@
+{
+  "subjects": [
+    {"id":"russian","name":"Русский язык","icon":"📖","file":"data/russian.json"},
+    {"id":"math","name":"Математика","icon":"📐","file":"data/math.json"},
+    {"id":"physics","name":"Физика","icon":"⚛️","file":"data/physics.json"},
+    {"id":"chemistry","name":"Химия","icon":"🧪","file":"data/chemistry.json"},
+    {"id":"biology","name":"Биология","icon":"🧬","file":"data/biology.json"},
+    {"id":"history","name":"История","icon":"🏛️","file":"data/history.json"},
+    {"id":"social","name":"Обществознание","icon":"👥","file":"data/social.json"},
+    {"id":"informatics","name":"Информатика","icon":"💻","file":"data/informatics.json"},
+    {"id":"english","name":"Английский язык","icon":"🇬🇧","file":"data/english.json"}
+  ]
+}
