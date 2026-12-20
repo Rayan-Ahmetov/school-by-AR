@@ -1,3 +1,5 @@
+const APP_VERSION='16';
+const DB_VERSION='2';
 const STORAGE_KEY='ege_progress_v1';
 const TOPIC_STATS_KEY='topic_stats_v1';
 const VARIANT_KEY='variant_saved_v1';
@@ -107,6 +109,8 @@ function renderHome(){
     box.appendChild(c);
   });
   if(!total)box.innerHTML='<div class="search-item">Нет тем под выбранные фильтры</div>';
+const av=$('appVersion');
+  if(av)av.textContent='Версия '+APP_VERSION+'.'+DB_VERSION;
 }
 function onSearch(){
   const q=$('searchInput').value.trim().toLowerCase();
