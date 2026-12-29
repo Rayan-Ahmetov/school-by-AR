@@ -1,5 +1,5 @@
-const APP_VERSION='20';
-const DB_VERSION='5';
+const APP_VERSION='21';
+const DB_VERSION='6';
 const STORAGE_KEY='ege_progress_v1';
 const TOPIC_STATS_KEY='topic_stats_v1';
 const VARIANT_KEY='variant_saved_v1';
@@ -45,9 +45,22 @@ function replaceCmd(str,cmd,builder){
   return out;
 }
 function fmtRaw(t,formula){
-  const g={Delta:'Δ',nu:'ν',varepsilon:'ε',alpha:'α',beta:'β',pi:'π',cdot:'·',times:'×',lambda:'λ',omega:'ω',rho:'ρ',mu:'μ',sigma:'σ',theta:'θ',phi:'φ',eta:'η',kappa:'κ',tau:'τ',psi:'ψ',xi:'ξ'};
-  t=t.replace(/\\(Delta|nu|varepsilon|alpha|beta|pi|cdot|times|lambda|omega|rho|mu|sigma|theta|phi|eta|kappa|tau|psi|xi)/g,(m,k)=>g[k]||m);
-  t=t.replace(/\\sin/g,'sin').replace(/\\cos/g,'cos').replace(/\\tan/g,'tan').replace(/\\log/g,'log').replace(/\\Leftrightarrow/g,'⇔').replace(/\\Rightarrow/g,'⇒').replace(/\\circ/g,'°');
+  const g={
+    Delta:'Δ',Omega:'Ω',Sigma:'Σ',Pi:'Π',Lambda:'Λ',
+    alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',varepsilon:'ε',
+    zeta:'ζ',eta:'η',theta:'θ',vartheta:'ϑ',iota:'ι',kappa:'κ',
+    lambda:'λ',mu:'μ',nu:'ν',xi:'ξ',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',
+    upsilon:'υ',phi:'φ',varphi:'φ',chi:'χ',psi:'ψ',omega:'ω'
+  };
+  const ops={
+    cdot:'·',times:'×',div:'÷',pm:'±',mp:'∓',approx:'≈',neq:'≠',
+    leq:'≤',geq:'≥',lt:'<',gt:'>',infty:'∞',partial:'∂',degree:'°',circ:'°',
+    Rightarrow:'⇒',Leftrightarrow:'⇔',rightarrow:'→',leftarrow:'←',to:'→',
+    uparrow:'↑',downarrow:'↓',dots:'…',ldots:'…'
+  };
+  t=t.replace(/\\(Delta|Omega|Sigma|Pi|Lambda|alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|vartheta|iota|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|upsilon|phi|varphi|chi|psi|omega)/g,(m,k)=>g[k]||m);
+  t=t.replace(/\\(cdot|times|div|pm|mp|approx|neq|leq|geq|lt|gt|infty|partial|degree|circ|Rightarrow|Leftrightarrow|rightarrow|leftarrow|to|uparrow|downarrow|dots|ldots)/g,(m,k)=>ops[k]||m);
+  t=t.replace(/\\sin/g,'sin').replace(/\\cos/g,'cos').replace(/\\tan/g,'tan').replace(/\\log/g,'log');
   t=replaceCmd(t,'frac',(a,b)=>'<span class="frac"><span class="num">'+fmtRaw(a,formula)+'</span><span class="den">'+fmtRaw(b,formula)+'</span></span>');
   t=replaceCmd(t,'sqrt',a=>'<span class="sqrt">√<span class="sqrt-in">'+fmtRaw(a,formula)+'</span></span>');
   t=replaceCmd(t,'vec',a=>'<span class="vec">'+fmtRaw(a,formula)+'</span>');
@@ -191,11 +204,8 @@ function renderState(st){
     const mix=buildMix(s.subjectId);
     if(subj&&mix){
       mixContext={subjectId:s.subjectId};
-      currentSubject=subj;
-      currentTopic=mix;
-      currentTab='rule';
-      showScreen('topicScreen');
-      $('topicTitle').textContent=mix.name;
+      currentSubject=subj;currentTopic=mix;currentTab='rule';
+      showScreen('topicScreen');$('topicTitle').textContent=mix.name;
       document.querySelectorAll('.ttab').forEach(t=>t.classList.toggle('active',t.dataset.tab==='rule'));
       renderTab();return;
     }
@@ -404,7 +414,8 @@ function renderTrainer(){
   let selectedPos=new Set(),selectedCats=new Set(),infinite=false;
   let pool=[...base],remaining=null,history=[],histIdx=-1;
   let current=null,answered=false,sCorrect=0,sWrong=0,sessionWrong={};
-  let answeredIds=new Set();let trainerAnswers={};
+  let answeredIds=new Set();
+  let sessionAnswers={};
   const keyMap=[];
   const statsEl=document.createElement('div');statsEl.className='trainer-stats';root.appendChild(statsEl);
   let posRow=null,catRow=null;
@@ -447,42 +458,66 @@ function renderTrainer(){
     return arr;
   }
   function updateMultiChips(container,attr,allVal,set){container.querySelectorAll('.chip').forEach(c=>{const v=c.dataset[attr];c.classList.toggle('active',v===allVal?set.size===0:set.has(v));});}
-  function pickWeighted(list,excludeId){
+  function pickUnanswered(list,excludeId){
     let cands=list;
-    if(excludeId&&list.length>1){cands=list.filter(t=>t.id!==excludeId);if(!cands.length)cands=list;}
-    const wts=cands.map(t=>1+(progress.wrong[t.progressKey]||0)*2+(sessionWrong[t.id]||0)*3);
-    const tot=wts.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
-    for(let i=0;i<cands.length;i++){r-=wts[i];if(r<=0)return cands[i];}
-    return cands[cands.length-1];
+    if(excludeId&&cands.length>1){const f=cands.filter(t=>t.id!==excludeId);if(f.length)cands=f;}
+    const unanswered=cands.filter(t=>!answeredIds.has(t.id));
+    const source=unanswered.length?unanswered:cands;
+    const wts=source.map(t=>1+(progress.wrong[t.progressKey]||0)*2+(sessionWrong[t.id]||0)*3);
+    const tot=wts.reduce((a,b)=>a+b,0);
+    if(!tot)return source[0];
+    let r=Math.random()*tot;
+    for(let i=0;i<source.length;i++){r-=wts[i];if(r<=0)return source[i];}
+    return source[source.length-1];
   }
-  function resetSession(){pool=computePool();countInfo.textContent='Доступно заданий: '+pool.length;remaining=infinite?new Set(pool.map(t=>t.id)):null;history=[];histIdx=-1;sessionWrong={};sCorrect=0;sWrong=0;answeredIds=new Set();trainerAnswers={};lastShownId=null;updStats();nextTrainer();}
-  function showTask(task){
+  function resetSession(){
+    pool=computePool();countInfo.textContent='Доступно заданий: '+pool.length;
+    remaining=infinite?new Set(pool.map(t=>t.id)):null;
+    history=[];histIdx=-1;sessionWrong={};sCorrect=0;sWrong=0;answeredIds=new Set();sessionAnswers={};lastShownId=null;
+    updStats();nextTrainer();
+  }
+  function showTask(task,restored){
     answered=false;current=task;lastShownId=task.id;
-    feedback.textContent='';feedback.className='feedback';ruleEl.textContent='';ruleEl.className='rule';
-    hintText.classList.add('hidden');hintText.textContent='';hintBtn.style.display='block';
+    feedback.textContent='';feedback.className='feedback';
+    ruleEl.textContent='';ruleEl.className='rule';
+    hintText.classList.add('hidden');hintText.textContent='';
+    hintBtn.style.display='block';
     renderTaskCard(card,task,chosen=>answerTask(chosen),keyMap);
     hintBtn.onclick=()=>{const ex=task.explain||task.note||task.rule||currentTopic.rule_text||'';hintText.innerHTML='💡 '+fmt(ex,task);hintText.classList.remove('hidden');hintBtn.style.display='none';};
-    prevBtn.disabled=histIdx<=0;nextBtn.textContent='Дальше →';
-    const saved=trainerAnswers[task.id];
-    if(saved){answered=true;applyTaskResult(card,task,saved.chosen,saved.ok);feedback.innerHTML=saved.ok?'✅ Верно!':'❌ Правильно: '+correctAnswerText(task);feedback.className='feedback '+(saved.ok?'correct':'wrong');const rr=ruleResult(task);if(rr.html){ruleEl.innerHTML=rr.html;ruleEl.className=rr.cls;}else{ruleEl.textContent=rr.text;ruleEl.className=rr.cls;}hintBtn.style.display='none';}
+    prevBtn.disabled=histIdx<=0;
+    nextBtn.textContent='Дальше →';
+    if(restored){
+      const saved=sessionAnswers[task.id];
+      if(saved){
+        answered=true;
+        applyTaskResult(card,task,saved.chosen,saved.ok);
+        feedback.innerHTML=saved.ok?'✅ Верно!':'❌ Правильно: '+correctAnswerText(task);
+        feedback.className='feedback '+(saved.ok?'correct':'wrong');
+        const rr=ruleResult(task);
+        if(rr.html){ruleEl.innerHTML=rr.html;ruleEl.className=rr.cls;}else{ruleEl.textContent=rr.text;ruleEl.className=rr.cls;}
+        hintBtn.style.display='none';
+      }
+    }
   }
   function nextTrainer(){
-    if(history.length&&histIdx+1<history.length){histIdx++;showTask(history[histIdx]);return;}
+    if(history.length&&histIdx+1<history.length){histIdx++;showTask(history[histIdx],true);return;}
     if(!pool.length){feedback.textContent='Нет заданий в фильтре';return;}
     let task=null;
     if(infinite){
       if(!remaining)remaining=new Set(pool.map(t=>t.id));
       const rem=pool.filter(t=>remaining.has(t.id));
       if(!rem.length){card.innerHTML='<div class="all-done">Все задания пройдены! 🎉</div>';hintBtn.style.display='none';prevBtn.disabled=histIdx<=0;current=null;answered=true;return;}
-      task=pickWeighted(rem,lastShownId);
-    }else task=pickWeighted(pool,lastShownId);
-    history.push(task);histIdx=history.length-1;showTask(task);
+      task=pickUnanswered(rem,lastShownId);
+    }else{
+      task=pickUnanswered(pool,lastShownId);
+    }
+    history.push(task);histIdx=history.length-1;showTask(task,false);
   }
   function answerTask(chosen){
     if(answered||!current)return;answered=true;
     const task=current;
     const ok=task.type==='stress'?chosen===task.stress_idx:chosen===task.answer;
-    trainerAnswers[task.id]={chosen,ok};answeredIds.add(task.id);
+    sessionAnswers[task.id]={chosen,ok};answeredIds.add(task.id);
     if(ok){sCorrect++;if(infinite&&remaining)remaining.delete(task.id);}else{sWrong++;sessionWrong[task.id]=(sessionWrong[task.id]||0)+1;}
     updStats();updateProgress(task,ok);applyTaskResult(card,task,chosen,ok);
     feedback.innerHTML=ok?'✅ Верно!':'❌ Правильно: '+correctAnswerText(task);
@@ -493,7 +528,7 @@ function renderTrainer(){
     nextBtn.textContent=(infinite&&remaining&&remaining.size===0)?'Завершить':'Дальше →';
   }
   nextBtn.addEventListener('click',nextTrainer);
-  prevBtn.addEventListener('click',()=>{if(histIdx>0){histIdx--;showTask(history[histIdx]);}});
+  prevBtn.addEventListener('click',()=>{if(histIdx>0){histIdx--;showTask(history[histIdx],true);}});
   resetBtn.addEventListener('click',()=>{if(confirm('Сбросить прогресс по всем заданиям?')){progress={correct:{},wrong:{},total:0};saveProgress();resetSession();}});
   infCheck.addEventListener('change',()=>{infinite=infCheck.checked;resetSession();});
   if(isStress){
@@ -503,7 +538,7 @@ function renderTrainer(){
   keyHandler=e=>{
     if(e.key>='1'&&e.key<='9'){const n=+e.key-1;if(!answered&&n>=0&&n<keyMap.length)answerTask(keyMap[n]);e.preventDefault();return;}
     if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'){e.preventDefault();nextTrainer();return;}
-    if(e.key==='ArrowLeft'){e.preventDefault();if(histIdx>0){histIdx--;showTask(history[histIdx]);}return;}
+    if(e.key==='ArrowLeft'){e.preventDefault();if(histIdx>0){histIdx--;showTask(history[histIdx],true);}return;}
   };
   resetSession();
 }
@@ -735,7 +770,7 @@ function renderDevTask(){
     row.append(radio,inp,del);optsBox.appendChild(row);
   }
   addOpt('');addOpt('');addOpt('');addOpt('');form.appendChild(optsBox);
-  const addBtn=document.createElement('button');addBtn.type='button';addBtn.className='btn-secondary';addBtn.textContent='+ вариант';addBtn.onclick=()=>{if(optsBox.children.length<6)addOpt('');};form.appendChild(addBtn);
+  const addBtn=document.createElement('button');addBtn.type='button';addBtn.className='btn-secondary';addBtn.textContent='+ вариант';addBtn.onclick=()=>{if(optsBox.children.length<4)addOpt('');};form.appendChild(addBtn);
   const noteLabel=document.createElement('label');noteLabel.textContent='Короткая пометка (note)';
   const noteInput=document.createElement('input');noteInput.type='text';noteInput.id='dt_note';noteLabel.appendChild(noteInput);form.appendChild(noteLabel);
   const expLabel=document.createElement('label');expLabel.textContent='Объяснение (explain) — показывается после ответа';
@@ -800,6 +835,7 @@ function renderDevWord(){
     wordInput.value='';clarifyInput.value='';ruleInput.value='';expInput.value='';rebuildLetters();
   };
   btns.appendChild(save);root.appendChild(btns);
+  const hint=document.createElement('div');hint.className='dev-hint';hint.textContent='Слова попадают в темы с типом stress (например, «Ударения»).';root.appendChild(hint);
 }
 
 function renderDevList(){
@@ -819,8 +855,10 @@ function renderDevList(){
 }
 function editTopicDialog(subj,t){
   const name=prompt('Название темы:',t.name);if(name===null)return;
-  const rule=prompt('Текст правила (можно оставить пустым):',t.rule_text||'');
-  t.name=name.trim()||t.name;if(rule!==null)t.rule_text=rule;
+  const oldRule=t.rule_text||'';
+  const rule=prompt('Текст правила (можно оставить пустым):',oldRule);
+  t.name=name.trim()||t.name;
+  if(rule!==null)t.rule_text=rule;
   persistDevData();renderDevTab('list');toast('Сохранено');
 }
 
