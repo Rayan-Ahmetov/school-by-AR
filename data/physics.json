@@ -52,15 +52,44 @@
 {"prompt":"Сила Лоренца (скалярно):","options":["qVB\\sin\\alpha","IBl\\sin\\alpha","qE","k\\frac{q_1q_2}{r^2}"],"answer":"qVB\\sin\\alpha","note":"заряд в магнитном поле","explain":"FЛ=qVB sinα."},
 {"prompt":"Магнитный поток:","options":["BS\\cos\\alpha","BS\\sin\\alpha","BLI","qVB"],"answer":"BS\\cos\\alpha","note":"через контур","explain":"Ф=BS cosα."},
 {"prompt":"ЭДС индукции (закон Фарадея):","options":["\\varepsilon=-\\frac{\\Delta\\Phi}{\\Delta t}","\\varepsilon=\\frac{\\Delta\\Phi}{\\Delta t}","\\varepsilon=BS","\\varepsilon=IUt"],"answer":"\\varepsilon=-\\frac{\\Delta\\Phi}{\\Delta t}","note":"скорость изменения потока","explain":"ε=-ΔФ/Δt."}]},
-{"id":"ph_quiz_opt","name":"Зачёт: Формулы — Оптика и квантовая физика","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"Оптика и квантовая физика:\n• c=3\\cdot10^8 м/с\n• n=\\frac{c}{v}\n• \\frac{\\sin\\alpha}{\\sin\\beta}=n\n• D=\\frac{1}{F}\n• \\frac{1}{F}=\\frac{1}{d}+\\frac{1}{f}\n• Г=\\frac{H}{h}=\\frac{f}{d}\n• \\nu=\\frac{c}{\\lambda}\n• E_ф=h\\nu\n• h\\nu=A_{вых}+E_k\n• E=mc^2\n• E_{св}=\\Delta m c^2","tasks":[
+{"id":"ph_quiz_opt","name":"Зачёт: Формулы — Оптика","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"Оптика:\n• c=3\\cdot10^8 м/с\n• n=\\frac{c}{v}\n• \\frac{\\sin\\alpha}{\\sin\\beta}=n\n• D=\\frac{1}{F}\n• \\frac{1}{F}=\\frac{1}{d}+\\frac{1}{f}\n• Г=\\frac{H}{h}=\\frac{f}{d}\n• \\nu=\\frac{c}{\\lambda}","tasks":[
 {"prompt":"Закон преломления света:","options":["\\frac{\\sin\\alpha}{\\sin\\beta}=n","\\sin\\alpha=n","\\frac{\\cos\\alpha}{\\cos\\beta}=n","n=\\frac{v}{c}"],"answer":"\\frac{\\sin\\alpha}{\\sin\\beta}=n","note":"Снеллиус","explain":"sinα/sinβ=n."},
 {"prompt":"Оптическая сила линзы:","options":["D=\\frac{1}{F}","D=F","D=\\frac{F}{2}","D=2F"],"answer":"D=\\frac{1}{F}","note":"обратное фокусному","explain":"D=1/F."},
 {"prompt":"Формула тонкой линзы:","options":["\\frac{1}{F}=\\frac{1}{d}+\\frac{1}{f}","F=d+f","\\frac{1}{F}=\\frac{1}{d}-\\frac{1}{f}","F=df"],"answer":"\\frac{1}{F}=\\frac{1}{d}+\\frac{1}{f}","note":"d — предмет, f — изображение","explain":"1/F=1/d+1/f."},
 {"prompt":"Увеличение линзы:","options":["Г=\\frac{H}{h}=\\frac{f}{d}","Г=\\frac{h}{H}=\\frac{d}{f}","Г=Hh","Г=fd"],"answer":"Г=\\frac{H}{h}=\\frac{f}{d}","note":"отношение изображения к предмету","explain":"Г=H/h=f/d."},
 {"prompt":"Скорость света в вакууме:","options":["3\\cdot10^8 м/с","3\\cdot10^6 м/с","3\\cdot10^5 м/с","3\\cdot10^{10} м/с"],"answer":"3\\cdot10^8 м/с","note":"c=3·10^8","explain":"c=3·10^8 м/с."},
-{"prompt":"Частота света через длину волны:","options":["\\nu=\\frac{\\lambda}{c}","\\nu=\\frac{c}{\\lambda}","\\nu=c\\lambda","\\nu=\\frac{1}{c\\lambda}"],"answer":"\\nu=\\frac{c}{\\lambda}","note":"c/λ","explain":"ν=c/λ."},
+{"prompt":"Частота света через длину волны:","options":["\\nu=\\frac{\\lambda}{c}","\\nu=\\frac{c}{\\lambda}","\\nu=c\\lambda","\\nu=\\frac{1}{c\\lambda}"],"answer":"\\nu=\\frac{c}{\\lambda}","note":"c/λ","explain":"ν=c/λ."}]},
+{"id":"ph_quiz_quant","name":"Зачёт: Формулы — Квантовая физика","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"Квантовая физика:\n• E_ф=h\\nu\n• h\\nu=A_{вых}+E_k\n• E=mc^2\n• E_{св}=\\Delta m c^2\n• p=\\frac{h}{\\lambda}","tasks":[
 {"prompt":"Энергия фотона:","options":["E=h\\nu","E=mc^2","E=\\frac{mv^2}{2}","E=mgh"],"answer":"E=h\\nu","note":"постоянная Планка","explain":"E=hν."},
 {"prompt":"Уравнение Эйнштейна для фотоэффекта:","options":["h\\nu=A_{вых}+E_k","h\\nu=A_{вых}-E_k","E=mc^2","p=\\frac{h}{\\lambda}"],"answer":"h\\nu=A_{вых}+E_k","note":"фотоэффект","explain":"hν=Aвых+Ek."},
 {"prompt":"Энергия покоя тела:","options":["E=mc^2","E=h\\nu","E=mgh","E=\\frac{mv^2}{2}"],"answer":"E=mc^2","note":"связь массы и энергии","explain":"E=mc^2."},
-{"prompt":"Энергия связи ядра:","options":["E_{св}=\\Delta m c^2","E=mc^2","E=h\\nu","E=mgh"],"answer":"E_{св}=\\Delta m c^2","note":"дефект массы","explain":"Eсв=Δm c^2."}]}
+{"prompt":"Энергия связи ядра:","options":["E_{св}=\\Delta m c^2","E=mc^2","E=h\\nu","E=mgh"],"answer":"E_{св}=\\Delta m c^2","note":"дефект массы","explain":"Eсв=Δm c^2."},
+{"prompt":"Импульс фотона:","options":["p=\\frac{h}{\\lambda}","p=mv","p=h\\nu","p=mc"],"answer":"p=\\frac{h}{\\lambda}","note":"через длину волны","explain":"p=h/λ."}]},
+{"id":"ph_quiz_oge_meh","name":"Зачёт: Формулы — Механика (ОГЭ)","grade":"5-9","exam":"ОГЭ","type":"orthography","rule_text":"Механика (ОГЭ):\n• v=\\frac{s}{t}\n• \\rho=\\frac{m}{V}\n• F=mg\n• p=\\frac{F}{S}\n• A=Fs\n• N=\\frac{A}{t}","tasks":[
+{"prompt":"Скорость равномерного движения:","options":["v=\\frac{s}{t}","v=st","v=\\frac{t}{s}","v=at"],"answer":"v=\\frac{s}{t}","note":"путь на время","explain":"v=s/t."},
+{"prompt":"Плотность вещества:","options":["\\rho=\\frac{m}{V}","\\rho=\\frac{V}{m}","\\rho=mV","\\rho=\\frac{F}{S}"],"answer":"\\rho=\\frac{m}{V}","note":"масса на объём","explain":"ρ=m/V."},
+{"prompt":"Сила тяжести:","options":["F=mg","F=ma","F=kx","F=\\frac{m}{V}"],"answer":"F=mg","note":"вес тела","explain":"F=mg."},
+{"prompt":"Давление:","options":["p=\\frac{F}{S}","p=FS","p=\\frac{S}{F}","p=mgh"],"answer":"p=\\frac{F}{S}","note":"сила на площадь","explain":"p=F/S."},
+{"prompt":"Механическая работа:","options":["A=Fs","A=F/s","A=Fs^2","A=\\frac{F}{s}"],"answer":"A=Fs","note":"сила на путь","explain":"A=Fs."},
+{"prompt":"Мощность:","options":["N=\\frac{A}{t}","N=At","N=\\frac{t}{A}","N=Fs"],"answer":"N=\\frac{A}{t}","note":"работа за время","explain":"N=A/t."}]},
+{"id":"ph_quiz_oge_therm","name":"Зачёт: Формулы — Тепловые явления (ОГЭ)","grade":"5-9","exam":"ОГЭ","type":"orthography","rule_text":"Тепловые явления (ОГЭ):\n• Q=cm\\Delta t\n• Q=\\lambda m\n• Q=Lm\n• Q=qm\n• \\eta=\\frac{A_п}{Q_н}","tasks":[
+{"prompt":"Количество теплоты при нагревании:","options":["Q=cm\\Delta t","Q=\\lambda m","Q=Lm","Q=qm"],"answer":"Q=cm\\Delta t","note":"нагревание","explain":"Q=cmΔt."},
+{"prompt":"Количество теплоты при плавлении:","options":["Q=\\lambda m","Q=cm\\Delta t","Q=Lm","Q=qm"],"answer":"Q=\\lambda m","note":"плавление","explain":"Q=λm."},
+{"prompt":"Количество теплоты при парообразовании:","options":["Q=Lm","Q=cm\\Delta t","Q=\\lambda m","Q=qm"],"answer":"Q=Lm","note":"парообразование","explain":"Q=Lm."},
+{"prompt":"Количество теплоты при сгорании топлива:","options":["Q=qm","Q=cm\\Delta t","Q=\\lambda m","Q=Lm"],"answer":"Q=qm","note":"сгорание","explain":"Q=qm."},
+{"prompt":"КПД теплового двигателя:","options":["\\eta=\\frac{A_п}{Q_н}","\\eta=\\frac{Q_н}{A_п}","\\eta=Q_н-Q_х","\\eta=\\frac{Q_х}{Q_н}"],"answer":"\\eta=\\frac{A_п}{Q_н}","note":"полезная работа / затраченная энергия","explain":"η=Aп/Qн."}]},
+{"id":"ph_quiz_oge_el","name":"Зачёт: Формулы — Электричество (ОГЭ)","grade":"5-9","exam":"ОГЭ","type":"orthography","rule_text":"Электричество (ОГЭ):\n• I=\\frac{q}{t}\n• I=\\frac{U}{R}\n• R=\\rho\\frac{l}{S}\n• U=IR\n• A=IUt\n• P=IU\n• Q=I^2Rt","tasks":[
+{"prompt":"Сила тока:","options":["I=\\frac{q}{t}","I=qt","I=\\frac{t}{q}","I=UR"],"answer":"I=\\frac{q}{t}","note":"заряд за время","explain":"I=q/t."},
+{"prompt":"Закон Ома для участка цепи:","options":["I=\\frac{U}{R}","I=UR","U=\\frac{I}{R}","R=IU"],"answer":"I=\\frac{U}{R}","note":"сила тока","explain":"I=U/R."},
+{"prompt":"Сопротивление проводника:","options":["R=\\rho\\frac{l}{S}","R=\\rho\\frac{S}{l}","R=\\rho lS","R=\\frac{\\rho}{lS}"],"answer":"R=\\rho\\frac{l}{S}","note":"удельное сопротивление","explain":"R=ρl/S."},
+{"prompt":"Напряжение на участке:","options":["U=IR","U=\\frac{I}{R}","U=\\frac{R}{I}","U=I^2R"],"answer":"U=IR","note":"закон Ома","explain":"U=IR."},
+{"prompt":"Работа электрического тока:","options":["A=IUt","A=I^2Rt","A=IU","A=\\frac{U}{I}"],"answer":"A=IUt","note":"через напряжение и ток","explain":"A=IUt."},
+{"prompt":"Мощность электрического тока:","options":["P=IU","P=\\frac{I}{U}","P=I^2U","P=UR"],"answer":"P=IU","note":"ток на напряжение","explain":"P=IU."},
+{"prompt":"Закон Джоуля–Ленца:","options":["Q=I^2Rt","Q=IUt","Q=cm\\Delta t","Q=qm"],"answer":"Q=I^2Rt","note":"нагревание проводника","explain":"Q=I^2Rt."}]},
+{"id":"ph_quiz_statics","name":"Зачёт: Формулы — Статика и гидростатика","grade":"10-11","exam":"ЕГЭ","type":"orthography","rule_text":"Статика и гидростатика:\n• M=Fl\n• p=\\rho gh\n• F_A=\\rho gV\n• \\frac{F_1}{F_2}=\\frac{l_2}{l_1}\n• p=\\frac{F}{S}","tasks":[
+{"prompt":"Момент силы:","options":["M=Fl","M=F/l","M=Fl^2","M=\\frac{F}{l}"],"answer":"M=Fl","note":"сила на плечо","explain":"M=Fl."},
+{"prompt":"Гидростатическое давление:","options":["p=\\rho gh","p=\\frac{F}{S}","p=\\rho gV","p=mgh"],"answer":"p=\\rho gh","note":"на глубине h","explain":"p=ρgh."},
+{"prompt":"Сила Архимеда:","options":["F_A=\\rho gV","F_A=mg","F_A=\\rho gh","F_A=\\frac{F}{S}"],"answer":"F_A=\\rho gV","note":"выталкивающая сила","explain":"FA=ρgV."},
+{"prompt":"Правило рычага:","options":["\\frac{F_1}{F_2}=\\frac{l_2}{l_1}","F_1l_1=F_2l_2","\\frac{F_1}{F_2}=\\frac{l_1}{l_2}","F_1+F_2=0"],"answer":"\\frac{F_1}{F_2}=\\frac{l_2}{l_1}","note":"моменты равны","explain":"F1/F2=l2/l1."},
+{"prompt":"Давление:","options":["p=\\frac{F}{S}","p=FS","p=\\frac{S}{F}","p=\\rho gh"],"answer":"p=\\frac{F}{S}","note":"сила на площадь","explain":"p=F/S."}]}
 ]}
