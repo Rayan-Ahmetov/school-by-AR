@@ -1,17 +1,20 @@
-const APP_VERSION='18';
+const APP_VERSION='19';
 const DB_VERSION='3';
 const STORAGE_KEY='ege_progress_v1';
 const TOPIC_STATS_KEY='topic_stats_v1';
 const VARIANT_KEY='variant_saved_v1';
+const DEV_KEY='dev_data_v1';
+const DEV_ON_KEY='dev_on_v1';
 const VOWELS=new Set('аеёиоуыэюя'.split(''));
 const FORMULA_SUBJECTS=new Set(['math','physics','chemistry','biology','informatics']);
 const POS_MAP={'Сущ.':'Существительное','Сущ':'Существительное','Прил.':'Прилагательное','Прил':'Прилагательное','Глаг.':'Глагол','Глаг':'Глагол','Прич.':'Причастие','Прич':'Причастие','Деепр.':'Деепричастие','Деепр':'Деепричастие','Нареч.':'Наречие','Нареч':'Наречие'};
 function posFull(p){return POS_MAP[p]||p||'Другое';}
 
-let SUBJECTS=[],WORDS=[],progress={correct:{},wrong:{},total:0},topicStats={};
+let SUBJECTS=[],WORDS=[],BASE_SUBJECTS=[],BASE_WORDS=[],progress={correct:{},wrong:{},total:0},topicStats={};
 let currentSubject=null,currentTopic=null,currentTab='rule',currentView='home';
 let selectedGrades=new Set(),selectedExams=new Set();
 let keyHandler=null,variantFilterSubject=null,lastShownId=null;
+let devOn=loadJSON(DEV_ON_KEY,false);
 const $=id=>document.getElementById(id);
 
 function loadJSON(k,d){try{const s=localStorage.getItem(k);if(s)return JSON.parse(s);}catch(e){}return d;}
@@ -20,25 +23,19 @@ function loadProgress(){return loadJSON(STORAGE_KEY,{correct:{},wrong:{},total:0
 function saveProgress(){saveJSON(STORAGE_KEY,progress);}
 function saveTopicVisit(id,result){if(!id)return;const s=topicStats[id]||{};s.last=new Date().toISOString();if(result)s.lastResult=result;topicStats[id]=s;saveJSON(TOPIC_STATS_KEY,topicStats);}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toast(msg){const t=document.createElement('div');t.className='dev-toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
+function uid(prefix){return (prefix||'id')+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6);}
 
 function replaceCmd(str,cmd,builder){
   let out='',i=0;
   while(i<str.length){
     if(str.startsWith('\\'+cmd+'{',i)){
       let start=i+cmd.length+2,depth=1,j=start;
-      while(j<str.length&&depth>0){
-        if(str[j]==='{')depth++;
-        else if(str[j]==='}')depth--;
-        j++;
-      }
+      while(j<str.length&&depth>0){if(str[j]==='{')depth++;else if(str[j]==='}')depth--;j++;}
       const a=str.slice(start,j-1);
       if(cmd==='frac'&&str[j]==='{'){
         let s2=j+1,d2=1,k=s2;
-        while(k<str.length&&d2>0){
-          if(str[k]==='{')d2++;
-          else if(str[k]==='}')d2--;
-          k++;
-        }
+        while(k<str.length&&d2>0){if(str[k]==='{')d2++;else if(str[k]==='}')d2--;k++;}
         out+=builder(a,str.slice(s2,k-1));i=k;
       }else{out+=builder(a);i=j;}
     }else out+=str[i++];
@@ -91,22 +88,35 @@ async function init(){
     const sj=await sr.json();
     return {...s,topics:sj.topics||[]};
   }));
-  SUBJECTS=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
-  const failed=results.filter(r=>r.status==='rejected');
-  if(failed.length)console.warn('Не загружены предметы:',failed.map(f=>f.reason&&f.reason.message));
+  BASE_SUBJECTS=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
   try{
     const wr=await fetch('words.json');
     const wj=wr.ok?await wr.json():{words:[]};
-    WORDS=wj.words||[];
-  }catch(e){WORDS=[];}
-  const ovb=$('openVariantBtn');
-  if(ovb)ovb.remove();
+    BASE_WORDS=wj.words||[];
+  }catch(e){BASE_WORDS=[];}
+  applyDevData();
   bindGlobal();
   renderState({view:'home'});
-  if(failed.length){
-    const box=$('subjectsList');
-    if(box)box.insertAdjacentHTML('afterbegin','<div class="search-item">Не загружены: '+failed.map(f=>esc(f.reason&&f.reason.message||'?')).join(', ')+'</div>');
+  if(devOn){const w=$('devBtnWrap');if(w)w.classList.remove('hidden');}
+}
+
+function applyDevData(){
+  const dev=loadJSON(DEV_KEY,null);
+  if(dev&&dev.subjects){
+    SUBJECTS=dev.subjects;
+    WORDS=dev.words||BASE_WORDS;
+  }else{
+    SUBJECTS=JSON.parse(JSON.stringify(BASE_SUBJECTS));
+    WORDS=JSON.parse(JSON.stringify(BASE_WORDS));
   }
+}
+function persistDevData(){
+  saveJSON(DEV_KEY,{subjects:SUBJECTS,words:WORDS});
+}
+function resetDevData(){
+  localStorage.removeItem(DEV_KEY);
+  SUBJECTS=JSON.parse(JSON.stringify(BASE_SUBJECTS));
+  WORDS=JSON.parse(JSON.stringify(BASE_WORDS));
 }
 
 function bindGlobal(){
@@ -114,26 +124,46 @@ function bindGlobal(){
   $('gradeChips').addEventListener('click',e=>{
     const b=e.target.closest('.chip');if(!b)return;
     const v=b.dataset.grade;
-    if(v==='all')selectedGrades.clear();
-    else selectedGrades.has(v)?selectedGrades.delete(v):selectedGrades.add(v);
-    updateChips($('gradeChips'),'grade',selectedGrades);
-    replaceHome();
+    if(v==='all')selectedGrades.clear();else selectedGrades.has(v)?selectedGrades.delete(v):selectedGrades.add(v);
+    updateChips($('gradeChips'),'grade',selectedGrades);replaceHome();
   });
   $('examChips').addEventListener('click',e=>{
     const b=e.target.closest('.chip');if(!b)return;
     const v=b.dataset.exam;
-    if(v==='all')selectedExams.clear();
-    else selectedExams.has(v)?selectedExams.delete(v):selectedExams.add(v);
-    updateChips($('examChips'),'exam',selectedExams);
-    replaceHome();
+    if(v==='all')selectedExams.clear();else selectedExams.has(v)?selectedExams.delete(v):selectedExams.add(v);
+    updateChips($('examChips'),'exam',selectedExams);replaceHome();
   });
   $('searchInput').addEventListener('input',onSearch);
   document.querySelectorAll('.ttab').forEach(tab=>tab.addEventListener('click',()=>{
     document.querySelectorAll('.ttab').forEach(t=>t.classList.remove('active'));
-    tab.classList.add('active');
-    currentTab=tab.dataset.tab;
-    renderTab();
+    tab.classList.add('active');currentTab=tab.dataset.tab;renderTab();
   }));
+  document.querySelectorAll('.dtab').forEach(tab=>tab.addEventListener('click',()=>{
+    document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');renderDevTab(tab.dataset.dtab);
+  }));
+  $('devBtn').addEventListener('click',()=>navigate({view:'dev'}));
+  const ver=$('appVersion');
+  if(ver){
+    let clicks=0,timer=null;
+    ver.addEventListener('click',()=>{
+      clicks++;
+      clearTimeout(timer);
+      timer=setTimeout(()=>clicks=0,1200);
+      if(clicks>=5){
+        clicks=0;devOn=true;saveJSON(DEV_ON_KEY,true);
+        $('devBtnWrap').classList.remove('hidden');
+        toast('Режим разработчика включён');
+      }
+    });
+  }
+  const ht=$('homeTitle');
+  if(ht){
+    let pressTimer=null;
+    ht.addEventListener('touchstart',()=>{pressTimer=setTimeout(()=>{devOn=true;saveJSON(DEV_ON_KEY,true);$('devBtnWrap').classList.remove('hidden');toast('Режим разработчика включён');},900);});
+    ht.addEventListener('touchend',()=>clearTimeout(pressTimer));
+    ht.addEventListener('touchcancel',()=>clearTimeout(pressTimer));
+  }
   window.addEventListener('popstate',e=>renderState(e.state||{view:'home'}));
   document.addEventListener('keydown',e=>{
     const tag=(document.activeElement&&document.activeElement.tagName)||'';
@@ -154,11 +184,9 @@ function renderState(st){
     const topic=subj&&subj.topics.find(x=>x.id===s.topicId);
     if(subj&&topic){
       currentSubject=subj;currentTopic=topic;currentTab='rule';saveTopicVisit(topic.id);
-      showScreen('topicScreen');
-      $('topicTitle').textContent=parseTopicMeta(topic).name;
+      showScreen('topicScreen');$('topicTitle').textContent=parseTopicMeta(topic).name;
       document.querySelectorAll('.ttab').forEach(t=>t.classList.toggle('active',t.dataset.tab==='rule'));
-      renderTab();
-      return;
+      renderTab();return;
     }
   }
   if(s.view==='subject'){
@@ -169,8 +197,13 @@ function renderState(st){
     if(s.subjectId){const subj=SUBJECTS.find(x=>x.id===s.subjectId);if(subj)currentSubject=subj;}
     showScreen('variantScreen');renderVariantBuilder(s.subjectId||null);return;
   }
-  showScreen('homeScreen');
-  renderHome();
+  if(s.view==='dev'){
+    showScreen('devScreen');
+    renderDevTab('topic');
+    document.querySelectorAll('.dtab').forEach(t=>t.classList.toggle('active',t.dataset.dtab==='topic'));
+    return;
+  }
+  showScreen('homeScreen');renderHome();
   updateChips($('gradeChips'),'grade',selectedGrades);
   updateChips($('examChips'),'exam',selectedExams);
 }
@@ -219,21 +252,14 @@ function renderSubject(subj){
   const box=$('subjectContent');box.innerHTML='';
   const btn=document.createElement('button');btn.className='variant-cta';btn.style.marginTop='0';
   btn.innerHTML='🎯 Собрать вариант по предмету<small>выберите темы и количество заданий</small>';
-  btn.addEventListener('click',()=>navigate({view:'variant',subjectId:subj.id}));
-  box.appendChild(btn);
+  btn.addEventListener('click',()=>navigate({view:'variant',subjectId:subj.id}));box.appendChild(btn);
   const list=document.createElement('div');list.className='search-results';list.style.marginTop='12px';
   const f=subj.topics.filter(topicMatches);
   if(!f.length)list.innerHTML='<div class="search-item">Нет тем</div>';
   f.forEach(t=>{
     const m=parseTopicMeta(t);const stat=topicStats[t.id];
     let extra='';
-    if(stat){
-      const d=new Date(stat.last);
-      const dd=String(d.getDate()).padStart(2,'0');
-      const mm=String(d.getMonth()+1).padStart(2,'0');
-      extra+=' · был: '+dd+'.'+mm+'.'+d.getFullYear();
-      if(stat.lastResult)extra+=' · результат: '+stat.lastResult;
-    }
+    if(stat){const d=new Date(stat.last);const dd=String(d.getDate()).padStart(2,'0');const mm=String(d.getMonth()+1).padStart(2,'0');extra+=' · был: '+dd+'.'+mm+'.'+d.getFullYear();if(stat.lastResult)extra+=' · результат: '+stat.lastResult;}
     const i=document.createElement('div');i.className='search-item';
     i.innerHTML='<div class="t-name">'+esc(m.name)+'</div><div class="t-sub">'+(m.examTask?'задание '+esc(m.examTask)+' ':'')+esc(t.exam||'')+(t.grade?' · '+esc(t.grade)+' класс':'')+' · заданий: '+taskCount(t)+esc(extra)+'</div>';
     i.addEventListener('click',()=>navigate({view:'topic',subjectId:subj.id,topicId:t.id}));
@@ -673,6 +699,216 @@ function renderVariantBuilder(subjectFilter){
     runQuestionnaire(runner,qs,{storageKey:VARIANT_KEY,onBackToBuilder:()=>renderVariantBuilder(variantFilterSubject)});
   });
   updateTotal();
+}
+
+/* ================= РЕЖИМ РАЗРАБОТЧИКА ================= */
+function renderDevTab(tab){
+  const root=$('devContent');root.innerHTML='';
+  if(tab==='topic')renderDevTopic();
+  else if(tab==='task')renderDevTask();
+  else if(tab==='word')renderDevWord();
+  else if(tab==='list')renderDevList();
+  else if(tab==='io')renderDevIO();
+}
+
+function subjectOptions(){
+  return SUBJECTS.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
+}
+
+function renderDevTopic(){
+  const root=$('devContent');
+  const form=document.createElement('div');form.className='dev-form';
+  form.innerHTML='<label>Предмет<select id="d_subj">'+subjectOptions()+'</select></label>'+
+    '<label>Название темы<input id="d_name" type="text" placeholder="Зачёт: Формулы — Оптика"></label>'+
+    '<label>Класс<select id="d_grade"><option value="10-11">10–11</option><option value="5-9">5–9</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>'+
+    '<label>Экзамен<select id="d_exam"><option value="ЕГЭ">ЕГЭ</option><option value="ОГЭ">ОГЭ</option><option value="базовый">базовый</option></select></label>'+
+    '<label>Тип<select id="d_type"><option value="orthography">orthography (тест с вариантами)</option><option value="stress">stress (слова из words.json)</option></select></label>'+
+    '<label>Текст правила (формулы с \\frac, \\vec, • для списка, = для примеров)<textarea id="d_rule" placeholder="• v=v_0+at\n• s=v_0t+\\frac{at^2}{2}"></textarea></label>';
+  root.appendChild(form);
+  const btns=document.createElement('div');btns.className='dev-actions';
+  const save=document.createElement('button');save.className='dev-save';save.textContent='Создать тему';
+  save.onclick=()=>{
+    const sid=$('d_subj').value;
+    const subj=SUBJECTS.find(s=>s.id===sid);if(!subj){toast('Предмет не найден');return;}
+    const name=$('d_name').value.trim();
+    if(!name){toast('Введите название темы');return;}
+    const topic={id:uid(sid.slice(0,2)+'_t'),name,grade:$('d_grade').value,exam:$('d_exam').value,type:$('d_type').value,rule_text:$('d_rule').value};
+    if(topic.type==='stress')topic.dataFile='words.json';else topic.tasks=[];
+    subj.topics.push(topic);persistDevData();
+    toast('Тема добавлена');renderDevTab('topic');
+  };
+  btns.appendChild(save);
+  root.appendChild(btns);
+  const hint=document.createElement('div');hint.className='dev-hint';hint.textContent='Тема сразу появится в списке предмета. Задания к ней можно добавить во вкладке «Задание».';
+  root.appendChild(hint);
+}
+
+function renderDevTask(){
+  const root=$('devContent');
+  const form=document.createElement('div');form.className='dev-form';
+  const subjSel=document.createElement('select');subjSel.id='dt_subj';subjSel.innerHTML=subjectOptions();
+  const topicSel=document.createElement('select');topicSel.id='dt_topic';
+  function fillTopics(){
+    const subj=SUBJECTS.find(s=>s.id===subjSel.value);
+    topicSel.innerHTML=(subj?subj.topics:[]).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+' ('+taskCount(t)+')</option>').join('');
+  }
+  subjSel.addEventListener('change',fillTopics);
+  fillTopics();
+  const l1=document.createElement('label');l1.append(document.createTextNode('Предмет'),subjSel);
+  const l2=document.createElement('label');l2.append(document.createTextNode('Тема'),topicSel);
+  form.append(l1,l2);
+  const promptLabel=document.createElement('label');promptLabel.textContent='Вопрос (prompt)';
+  const promptInput=document.createElement('textarea');promptInput.id='dt_prompt';promptInput.placeholder='Формула для нахождения массы через объём и плотность:';
+  promptLabel.appendChild(promptInput);form.appendChild(promptLabel);
+  const optsTitle=document.createElement('div');optsTitle.textContent='Варианты ответа (2–4) и выбор правильного';optsTitle.style.fontSize='13px';optsTitle.style.color='var(--muted)';form.appendChild(optsTitle);
+  const optsBox=document.createElement('div');optsBox.className='dev-opts-row';
+  function addOpt(val){
+    const row=document.createElement('div');row.className='dev-opt-row';
+    const radio=document.createElement('input');radio.type='radio';radio.name='dt_answer';
+    const inp=document.createElement('input');inp.type='text';inp.className='dt_opt';inp.value=val||'';inp.placeholder='вариант';
+    const del=document.createElement('button');del.type='button';del.textContent='✕';del.className='step-btn';del.onclick=()=>{if(optsBox.children.length>2)row.remove();};
+    row.append(radio,inp,del);optsBox.appendChild(row);
+  }
+  addOpt('');addOpt('');addOpt('');addOpt('');
+  form.appendChild(optsBox);
+  const addBtn=document.createElement('button');addBtn.type='button';addBtn.className='btn-secondary';addBtn.textContent='+ вариант';addBtn.onclick=()=>{if(optsBox.children.length<6)addOpt('');};form.appendChild(addBtn);
+  const noteLabel=document.createElement('label');noteLabel.textContent='Короткая пометка (note)';
+  const noteInput=document.createElement('input');noteInput.type='text';noteInput.id='dt_note';noteLabel.appendChild(noteInput);form.appendChild(noteLabel);
+  const expLabel=document.createElement('label');expLabel.textContent='Объяснение (explain) — показывается после ответа';
+  const expInput=document.createElement('textarea');expInput.id='dt_explain';expLabel.appendChild(expInput);form.appendChild(expLabel);
+  root.appendChild(form);
+  const btns=document.createElement('div');btns.className='dev-actions';
+  const save=document.createElement('button');save.className='dev-save';save.textContent='Добавить задание';
+  save.onclick=()=>{
+    const subj=SUBJECTS.find(s=>s.id===subjSel.value);
+    const topic=subj&&subj.topics.find(t=>t.id===topicSel.value);
+    if(!topic){toast('Тема не найдена');return;}
+    const prompt=promptInput.value.trim();
+    if(!prompt){toast('Введите вопрос');return;}
+    const rows=[...optsBox.querySelectorAll('.dev-opt-row')];
+    const opts=[];let answer=null;
+    rows.forEach(r=>{
+      const val=r.querySelector('.dt_opt').value.trim();
+      const rad=r.querySelector('input[type=radio]');
+      if(val){opts.push(val);if(rad.checked)answer=val;}
+    });
+    if(opts.length<2){toast('Нужно минимум 2 варианта');return;}
+    if(!answer){toast('Отметьте правильный вариант');return;}
+    if(!topic.tasks)topic.tasks=[];
+    topic.tasks.push({prompt,options:opts,answer,note:noteInput.value.trim(),explain:expInput.value.trim()});
+    persistDevData();toast('Задание добавлено');
+    promptInput.value='';noteInput.value='';expInput.value='';rows.forEach(r=>{r.querySelector('.dt_opt').value='';r.querySelector('input[type=radio]').checked=false;});
+  };
+  btns.appendChild(save);root.appendChild(btns);
+}
+
+function renderDevWord(){
+  const root=$('devContent');
+  if(!WORDS.length){
+    const p=document.createElement('div');p.className='rule-text';p.textContent='Список слов пуст. Добавьте первое слово.';root.appendChild(p);
+  }
+  const form=document.createElement('div');form.className='dev-form';
+  const wordLabel=document.createElement('label');wordLabel.textContent='Слово';
+  const wordInput=document.createElement('input');wordInput.type='text';wordInput.id='dw_word';wordInput.placeholder='звонит';
+  wordLabel.appendChild(wordInput);form.appendChild(wordLabel);
+  const pickLabel=document.createElement('div');pickLabel.textContent='Кликните по ударной гласной';pickLabel.style.fontSize='13px';pickLabel.style.color='var(--muted)';
+  const lettersBox=document.createElement('div');lettersBox.id='dw_letters';
+  let selectedIdx=-1;
+  function rebuildLetters(){
+    const w=wordInput.value;
+    lettersBox.innerHTML='';selectedIdx=-1;
+    [...w].forEach((ch,i)=>{
+      const el=document.createElement('span');
+      el.className='dev-word-letter'+(VOWELS.has(ch.toLowerCase())?'':' consonant');
+      el.textContent=ch;
+      if(VOWELS.has(ch.toLowerCase())){
+        el.onclick=()=>{selectedIdx=i;[...lettersBox.children].forEach(c=>c.classList.remove('selected'));el.classList.add('selected');};
+      }
+      lettersBox.appendChild(el);
+    });
+  }
+  wordInput.addEventListener('input',rebuildLetters);
+  form.appendChild(pickLabel);form.appendChild(lettersBox);
+  const clarifyLabel=document.createElement('label');clarifyLabel.textContent='Уточнение (clarify), необязательно';
+  const clarifyInput=document.createElement('input');clarifyInput.type='text';clarifyInput.id='dw_clarify';clarifyLabel.appendChild(clarifyInput);form.appendChild(clarifyLabel);
+  const posLabel=document.createElement('label');posLabel.textContent='Часть речи';
+  const posSel=document.createElement('select');posSel.id='dw_pos';
+  posSel.innerHTML='<option>Существительное</option><option>Прилагательное</option><option>Глагол</option><option>Причастие</option><option>Деепричастие</option><option>Наречие</option>';
+  posLabel.appendChild(posSel);form.appendChild(posLabel);
+  const ruleLabel=document.createElement('label');ruleLabel.textContent='Правило (rule)';
+  const ruleInput=document.createElement('input');ruleInput.type='text';ruleInput.id='dw_rule';ruleLabel.appendChild(ruleInput);form.appendChild(ruleLabel);
+  const expLabel=document.createElement('label');expLabel.textContent='Объяснение (explain)';
+  const expInput=document.createElement('textarea');expInput.id='dw_explain';expLabel.appendChild(expInput);form.appendChild(expLabel);
+  root.appendChild(form);
+  const btns=document.createElement('div');btns.className='dev-actions';
+  const save=document.createElement('button');save.className='dev-save';save.textContent='Добавить слово';
+  save.onclick=()=>{
+    const w=wordInput.value.trim();
+    if(!w){toast('Введите слово');return;}
+    if(selectedIdx<0){toast('Кликните по ударной гласной');return;}
+    if(WORDS.some(x=>x.word===w)){toast('Такое слово уже есть');return;}
+    WORDS.push({word:w,stress_idx:selectedIdx,clarify:clarifyInput.value.trim(),pos:posSel.value,rule:ruleInput.value.trim()||'исключение',explain:expInput.value.trim()});
+    persistDevData();toast('Слово добавлено');
+    wordInput.value='';clarifyInput.value='';ruleInput.value='';expInput.value='';rebuildLetters();
+  };
+  btns.appendChild(save);root.appendChild(btns);
+  const hint=document.createElement('div');hint.className='dev-hint';hint.textContent='Слова попадают в темы с типом stress (например, «Ударения»).';
+  root.appendChild(hint);
+}
+
+function renderDevList(){
+  const root=$('devContent');
+  SUBJECTS.forEach(subj=>{
+    const head=document.createElement('div');head.className='variant-subject';head.textContent=(subj.icon||'📚')+' '+subj.name;root.appendChild(head);
+    if(!subj.topics.length){const d=document.createElement('div');d.className='dev-hint';d.textContent='Нет тем';root.appendChild(d);}
+    subj.topics.forEach(t=>{
+      const item=document.createElement('div');item.className='dev-list-item';
+      item.innerHTML='<div><b>'+esc(t.name)+'</b><br><small>'+esc(t.exam||'')+' · '+esc(t.grade||'')+' · заданий: '+taskCount(t)+'</small></div>';
+      const acts=document.createElement('div');acts.style.display='flex';acts.style.gap='6px';
+      const edit=document.createElement('button');edit.className='step-btn';edit.textContent='✎';edit.onclick=()=>editTopicDialog(subj,t);
+      const del=document.createElement('button');del.className='step-btn';del.style.color='var(--bad)';del.style.borderColor='var(--bad)';del.textContent='✕';del.onclick=()=>{if(confirm('Удалить тему «'+t.name+'»?')){subj.topics=subj.topics.filter(x=>x.id!==t.id);persistDevData();renderDevTab('list');}};
+      acts.append(edit,del);item.appendChild(acts);root.appendChild(item);
+    });
+  });
+}
+function editTopicDialog(subj,t){
+  const name=prompt('Название темы:',t.name);if(name===null)return;
+  const rule=prompt('Текст правила (можно оставить пустым):',t.rule_text||'');
+  t.name=name.trim()||t.name;
+  if(rule!==null)t.rule_text=rule;
+  persistDevData();renderDevTab('list');toast('Сохранено');
+}
+
+function renderDevIO(){
+  const root=$('devContent');
+  const box=document.createElement('div');box.className='test-setup';
+  box.innerHTML='<h3>Экспорт и импорт базы</h3><p style="font-size:13px;color:var(--muted)">Выгружает все локальные правки (темы, задания, слова) в один JSON. Импорт заменит текущие локальные данные.</p>';
+  const exportBtn=document.createElement('button');exportBtn.className='test-start-btn';exportBtn.textContent='Скачать db.json';
+  exportBtn.onclick=()=>{
+    const blob=new Blob([JSON.stringify({subjects:SUBJECTS,words:WORDS},null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='db.json';a.click();URL.revokeObjectURL(a.href);
+  };
+  box.appendChild(exportBtn);
+  const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='.json';
+  fileInput.style.marginTop='10px';
+  fileInput.onchange=()=>{
+    const file=fileInput.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const data=JSON.parse(reader.result);
+        if(!data.subjects)throw new Error('нет поля subjects');
+        SUBJECTS=data.subjects;WORDS=data.words||WORDS;
+        persistDevData();toast('Импортировано');renderHome();
+      }catch(e){toast('Ошибка файла: '+e.message);}
+    };
+    reader.readAsText(file);
+  };
+  box.appendChild(fileInput);
+  const resetBtn=document.createElement('button');resetBtn.className='dev-del';resetBtn.style.marginTop='12px';resetBtn.textContent='Сбросить к исходной базе';
+  resetBtn.onclick=()=>{if(confirm('Удалить все локальные правки и вернуть данные из data/*.json?')){resetDevData();toast('Сброшено');renderHome();renderDevTab('topic');}};
+  box.appendChild(resetBtn);
+  root.appendChild(box);
 }
 
 init();

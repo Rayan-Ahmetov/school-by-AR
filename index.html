@@ -15,7 +15,7 @@
 
 <div id="homeScreen" class="screen active">
   <header class="home-header">
-    <div class="home-title">Тренажёр</div>
+    <div class="home-title" id="homeTitle">Тренажёр</div>
     <div class="search-wrap">
       <input id="searchInput" type="search" placeholder="Поиск по темам и предметам..." autocomplete="off">
     </div>
@@ -39,6 +39,9 @@
     <div id="subjectsList" class="subjects"></div>
     <div id="searchResults" class="search-results hidden"></div>
     <div id="appVersion" class="app-version"></div>
+    <div id="devBtnWrap" class="dev-btn-wrap hidden">
+      <button id="devBtn" class="dev-btn">🛠 Разработчик</button>
+    </div>
   </main>
 </div>
 
@@ -73,6 +76,21 @@
     <div id="variantBuilder"></div>
     <div id="variantRunner" class="hidden"></div>
   </main>
+</div>
+
+<div id="devScreen" class="screen">
+  <header class="topic-header">
+    <button class="back-btn" data-back>← Назад</button>
+    <div class="topic-title">Режим разработчика</div>
+  </header>
+  <div class="topic-tabs" role="tablist">
+    <button class="dtab active" data-dtab="topic">Тема</button>
+    <button class="dtab" data-dtab="task">Задание</button>
+    <button class="dtab" data-dtab="word">Слово</button>
+    <button class="dtab" data-dtab="list">Список</button>
+    <button class="dtab" data-dtab="io">Экспорт</button>
+  </div>
+  <main id="devContent" class="topic-content"></main>
 </div>
 
 <script src="app.js"></script>
