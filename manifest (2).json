@@ -1,0 +1,19 @@
+{
+  "name": "Тренажёр",
+  "short_name": "Тренажёр",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#3a6fb0",
+  "theme_color": "#3a6fb0",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
