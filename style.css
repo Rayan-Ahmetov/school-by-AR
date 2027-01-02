@@ -153,3 +153,7 @@ sub,sup{font-size:.72em}
 .dev-word-letter.selected{background:var(--accent);color:#fff}
 .dev-word-letter.consonant{border-color:#cdd5e0;color:var(--muted);cursor:default}
 .dev-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2f855a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:999}
+.input-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;justify-content:center}
+.input-answer{width:150px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px;font-size:18px;font-weight:700;text-align:center;background:var(--card);color:var(--text);font-family:inherit}
+.input-answer.correct{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.input-answer.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
